@@ -23,11 +23,18 @@ const options = program.opts();
 const { input, host, port } = options;
 const inputPath = path.join(__dirname, input); // Виправлений шлях
 
-// --- Функція для читання JSON ---
+// --- Функція для читання JSON (кожен рядок як окремий об’єкт) ---
 async function readJsonFile(filePath) {
   try {
     const data = await fs.readFile(filePath, "utf-8");
-    return JSON.parse(data);
+
+    // Розбиваємо файл на рядки
+    const lines = data.split("\n").filter(line => line.trim() !== "");
+
+    // Парсимо кожен рядок як JSON
+    const jsonArray = lines.map(line => JSON.parse(line));
+
+    return jsonArray;
   } catch (err) {
     console.error(`Cannot read or parse input file: ${err.message}`);
     process.exit(1);
@@ -79,4 +86,6 @@ const server = http.createServer(async (req, res) => {
 server.listen(port, host, () => {
   console.log(`Server running at http://${host}:${port}/`);
 });
+
+ 
 
