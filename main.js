@@ -29,15 +29,21 @@ const server = http.createServer(async (req, res) => {
     const jsonData = await readJsonFile(inputPath);
 
     const filtered = jsonData.filter(car =>
+    (!maxMpg || car.mpg <= parseFloat(maxMpg)));
+  
+
+
+/*
+    const filtered = jsonData.filter(car =>
       (!cylinders || car.cyl == cylinders) &&
       (!maxMpg || car.mpg <= parseFloat(maxMpg))
     );
-
+*/
     const result = {
       cars: {
         car: filtered.map(car => ({
           model: car.model,
-          ...(cylinders && { cyl: car.cyl }),
+          ...(cylinders === "true" && { cyl: car.cyl }),
           ...(maxMpg && { mpg: car.mpg })
         }))
       }
