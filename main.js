@@ -33,7 +33,7 @@ async function readJsonFile(path) {
     console.error("Cannot find input file");
     process.exit(1);
   }
-}/
+}
 
 // --- Створюємо сервер ---
 const server = http.createServer(async (req, res) => {
