@@ -4,6 +4,14 @@ import fs from "fs/promises";
 import { Command } from "commander";
 import { XMLBuilder } from "fast-xml-parser";
 
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const inputPath = path.join(__dirname, input);
+
+
 const program = new Command();
 
 program
@@ -25,7 +33,7 @@ async function readJsonFile(path) {
     console.error("Cannot find input file");
     process.exit(1);
   }
-}
+}/
 
 // --- Створюємо сервер ---
 const server = http.createServer(async (req, res) => {
@@ -34,7 +42,7 @@ const server = http.createServer(async (req, res) => {
     const cylinders = url.searchParams.get("cylinders");
     const maxMpg = url.searchParams.get("max_mpg");
 
-    const jsonData = await readJsonFile(input);
+    const jsonData = await readJsonFile(inputPath);
 
     // --- Обробка даних ---
     let filtered = jsonData;
