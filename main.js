@@ -3,17 +3,15 @@ import http from "http";
 import fs from "fs/promises";
 import { Command } from "commander";
 import { XMLBuilder } from "fast-xml-parser";
-
 import path from "path";
 import { fileURLToPath } from "url";
 
+// --- Шлях до файлу відносно скрипта ---
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const inputPath = path.join(__dirname, input);
 
-
+// --- Параметри командного рядка ---
 const program = new Command();
-
 program
   .requiredOption("-i, --input <path>", "шлях до файлу JSON")
   .requiredOption("-h, --host <host>", "адреса сервера")
@@ -23,14 +21,15 @@ program.parse(process.argv);
 const options = program.opts();
 
 const { input, host, port } = options;
+const inputPath = path.join(__dirname, input); // Виправлений шлях
 
-// --- Перевіряємо, чи файл існує ---
-async function readJsonFile(path) {
+// --- Функція для читання JSON ---
+async function readJsonFile(filePath) {
   try {
-    const data = await fs.readFile(path, "utf-8");
+    const data = await fs.readFile(filePath, "utf-8");
     return JSON.parse(data);
-  } catch {
-    console.error("Cannot find input file");
+  } catch (err) {
+    console.error(`Cannot read or parse input file: ${err.message}`);
     process.exit(1);
   }
 }
@@ -44,14 +43,18 @@ const server = http.createServer(async (req, res) => {
 
     const jsonData = await readJsonFile(inputPath);
 
-    // --- Обробка даних ---
+    // --- Фільтруємо дані ---
     let filtered = jsonData;
 
-    if (maxMpg) {
-      filtered = filtered.filter((car) => car.mpg < parseFloat(maxMpg));
+    if (cylinders) {
+      filtered = filtered.filter((car) => car.cyl == parseInt(cylinders));
     }
 
-    // Формуємо об’єкти для XML
+    if (maxMpg) {
+      filtered = filtered.filter((car) => car.mpg <= parseFloat(maxMpg));
+    }
+
+    // --- Формуємо XML ---
     const result = {
       cars: filtered.map((car) => {
         const obj = { model: car.model };
@@ -61,7 +64,6 @@ const server = http.createServer(async (req, res) => {
       }),
     };
 
-    // --- Формуємо XML ---
     const builder = new XMLBuilder({ format: true });
     const xmlContent = builder.build(result);
 
@@ -73,6 +75,7 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+// --- Запуск сервера ---
 server.listen(port, host, () => {
   console.log(`Server running at http://${host}:${port}/`);
 });
