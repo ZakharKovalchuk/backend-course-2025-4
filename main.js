@@ -61,14 +61,16 @@ const server = http.createServer(async (req, res) => {
       filtered = filtered.filter((car) => car.mpg <= parseFloat(maxMpg));
     }
 
-    // --- Формуємо XML ---
+    // --- Формуємо XML з єдиним кореневим елементом ---
     const result = {
-      cars: filtered.map((car) => {
-        const obj = { model: car.model };
-        if (cylinders) obj.cyl = car.cyl;
-        if (maxMpg) obj.mpg = car.mpg;
-        return obj;
-      }),
+      cars: {
+        car: filtered.map((car) => {
+          const obj = { model: car.model };
+          if (cylinders) obj.cyl = car.cyl;
+          if (maxMpg) obj.mpg = car.mpg;
+          return obj;
+        })
+      }
     };
 
     const builder = new XMLBuilder({ format: true });
